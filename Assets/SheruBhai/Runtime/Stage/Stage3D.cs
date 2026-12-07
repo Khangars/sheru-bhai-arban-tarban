@@ -65,7 +65,7 @@ namespace SheruBhai.Stage
             Lighting();
             CameraRig(cam);
 
-            _sheru = SpawnActor("sheru", 1.85f, _origin + _fwd * 1.9f - _right * 0.75f, _right * 0.4f + _fwd);
+            _sheru = SpawnActor("sheru", 1.85f, _origin + _fwd * 1.9f - _right * 0.85f, _right * 0.4f + _fwd);
         }
 
         // ---------- public hooks used by the auction ----------
@@ -76,7 +76,7 @@ namespace SheruBhai.Stage
             if (_rival) Destroy(_rival.gameObject);
             _rivalKey = key;
             float h = key switch { "bhalu" => 2.0f, "gainda" => 1.95f, "magarmach" => 2.05f, "lomdi" => 1.7f, "billa" => 1.75f, _ => 1.85f };
-            _rival = SpawnActor(key, h, _origin + _fwd * 1.9f + _right * 0.75f, -_right * 0.4f + _fwd);
+            _rival = SpawnActor(key, h, _origin + _fwd * 1.9f + _right * 0.85f, -_right * 0.4f + _fwd);
             if (_rival) _rival.Enter(_right);
         }
 
