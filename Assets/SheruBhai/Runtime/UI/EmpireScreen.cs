@@ -68,6 +68,16 @@ namespace SheruBhai.UI
             var pl = UIKit.Label(portrait.transform, "SHERU\nBHAI", 64, Theme.Ink);
             pl.rectTransform.Place(0, 0, 1, 1);
             Breathe(portrait.transform);
+            var sheruArt = Portraits.Get("sheru", Pose.Happy);
+            if (sheruArt)
+            {
+                portrait.enabled = false;
+                pl.enabled = false;
+                var art = UIKit.Panel(portrait.transform, Color.white, false, "Art");
+                art.sprite = sheruArt;
+                art.preserveAspect = true;
+                art.rectTransform.Place(0, 0, 1, 1, -40, -20, -40, -60);
+            }
 
             var name = UIKit.Label(hero.transform, "Sheru Bhai", 72, Color.white, TextAnchor.LowerLeft).Shadowed();
             name.rectTransform.Place(0, 0.5f, 1, 1, 380, 0, 30, 40);

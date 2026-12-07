@@ -14,6 +14,7 @@ namespace SheruBhai.UI
         Auction _a;
         Text _title, _sub, _bid, _leader, _phase, _rivalName, _rivalSays, _sweatTxt, _cash, _hint;
         Image _timerFill, _sweatFill, _rivalFace, _sheruFace, _bidPanel;
+        PortraitView _sheruView, _rivalView;
         RectTransform _root, _bubble, _sheruRt, _rivalRt;
         GameButton _small, _big, _arban;
         bool _ended;
@@ -41,11 +42,11 @@ namespace SheruBhai.UI
             _cash.rectTransform.Place(0, 1, 1, 1, 0, -300, 0, 236);
 
             // Sheru (left) vs Rival (right)
-            _sheruFace = Portrait(root, "SHERU\nBHAI", Theme.Gold, 0.25f, out _sheruRt);
+            _sheruFace = Portrait(root, "SHERU\nBHAI", Theme.Gold, 0.25f, out _sheruRt, out _sheruView);
             var sheruName = UIKit.Label(root, "Sheru Bhai", 48, Theme.Gold).Shadowed();
             sheruName.rectTransform.Place(0, 0.585f, 0.5f, 0.62f);
 
-            _rivalFace = Portrait(root, "", Theme.CardLight, 0.75f, out _rivalRt);
+            _rivalFace = Portrait(root, "", Theme.CardLight, 0.75f, out _rivalRt, out _rivalView);
             _rivalName = UIKit.Label(root, "", 48, Color.white).Shadowed();
             _rivalName.rectTransform.Place(0.5f, 0.585f, 1, 0.62f);
 
@@ -103,7 +104,7 @@ namespace SheruBhai.UI
             _hint.rectTransform.Place(0, 0.0f, 1, 0.05f, 30, 0, 30, 0);
         }
 
-        static Image Portrait(RectTransform root, string text, Color c, float x, out RectTransform rt)
+        static Image Portrait(RectTransform root, string text, Color c, float x, out RectTransform rt, out PortraitView view)
         {
             var img = UIKit.Panel(root, c, true, "Portrait");
             img.sprite = UIKit.Circle;
@@ -112,6 +113,21 @@ namespace SheruBhai.UI
             var lbl = UIKit.Label(rt, text, 56, Theme.Ink);
             lbl.rectTransform.Place(0, 0, 1, 1);
             lbl.gameObject.AddComponent<Breather>(); // portrait khud tween hota hai, isliye saans andar wale pe
+
+            // Asli art (agar Resources/Characters mein ho): gole se bada, neeche se khada
+            var art = UIKit.Panel(rt, Color.white, false, "Art");
+            art.preserveAspect = true;
+            art.rectTransform.anchorMin = art.rectTransform.anchorMax = new Vector2(0.5f, 0);
+            art.rectTransform.pivot = new Vector2(0.5f, 0);
+            art.rectTransform.sizeDelta = new Vector2(470, 560);
+            art.rectTransform.anchoredPosition = new Vector2(0, -60);
+            art.gameObject.AddComponent<Breather>();
+            art.gameObject.SetActive(false);
+
+            view = rt.gameObject.AddComponent<PortraitView>();
+            view.Circle = img;
+            view.Art = art;
+            view.Label = lbl;
             return img;
         }
 
@@ -126,6 +142,8 @@ namespace SheruBhai.UI
             _rivalFace.color = a.Rival.Color;
             _rivalFace.GetComponentInChildren<Text>().text = a.Rival.Animal.ToUpper();
             _rivalFace.GetComponentInChildren<Text>().color = Color.white;
+            _sheruView.Set("sheru", Pose.Idle);
+            _rivalView.Set(a.Rival.Key, Pose.Idle);
             _phase.text = "";
             _bubble.gameObject.SetActive(false);
 
@@ -151,6 +169,8 @@ namespace SheruBhai.UI
                 Haptics.Tap(big ? 35 : 20, big ? 220 : 140);
                 Sfx.Play("bid", 0.9f, big ? 0.9f : 1.1f);
                 Juice.Punch(_sheruRt, big ? 0.18f : 0.1f, 0.35f);
+                _sheruView.SetPose(Pose.Happy);
+                _rivalView.SetPose(_a.Sweat > 0.8f ? Pose.Scared : Pose.Idle);
                 Juice.FloatText(RectTransformUtility.WorldToScreenPoint(null, _sheruRt.position), big ? "BADI BOLI!" : "Boli!", Theme.Gold, big ? 70 : 56);
                 if (big) Juice.Shake(_root, 10, 0.2f);
             }
@@ -181,6 +201,8 @@ namespace SheruBhai.UI
             if (!sheru)
             {
                 Sfx.Play("bid_rival", 0.8f);
+                _rivalView.SetPose(Pose.Happy);
+                _sheruView.SetPose(Pose.Idle);
                 Juice.Punch(_rivalRt, 0.15f, 0.35f);
                 Juice.Shake(_bidPanel.rectTransform, 8, 0.2f);
             }
@@ -205,12 +227,14 @@ namespace SheruBhai.UI
                 _rivalFace.color = Color.Lerp(_a.Rival.Color, Color.white, 0.4f);
                 Juice.Shake(_rivalRt, 30, 0.6f);
                 Juice.ScaleTo(_rivalRt, 0.8f, 0.3f);
+                _rivalView.SetPose(Pose.Scared);
             }
             else
             {
                 _rivalFace.color = Color.Lerp(_a.Rival.Color, Theme.Red, 0.5f);
                 Juice.Punch(_rivalRt, 0.35f, 0.5f);
                 Sfx.Play("angry", 0.9f);
+                _rivalView.SetPose(Pose.Angry);
             }
         }
 
@@ -229,12 +253,16 @@ namespace SheruBhai.UI
                 Juice.Flash(new Color(1, 0.85f, 0.3f, 0.6f));
                 Juice.SlowMo(0.3f, 0.6f);
                 Juice.NoteRain(40);
+                _sheruView.SetPose(Pose.Happy);
+                _rivalView.SetPose(Pose.Scared);
                 Sfx.Play("cash", 1f);
                 Sfx.Play("crowd", 0.8f);
             }
             else
             {
                 Juice.Flash(new Color(0.9f, 0.2f, 0.2f, 0.4f));
+                _sheruView.SetPose(Pose.Angry);
+                _rivalView.SetPose(Pose.Happy);
                 Sfx.Play("aww", 0.8f);
             }
             var a = _a;

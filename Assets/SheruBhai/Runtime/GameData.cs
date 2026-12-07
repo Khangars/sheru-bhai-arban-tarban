@@ -18,6 +18,7 @@ namespace SheruBhai
     public class RivalDef
     {
         public string Name;
+        public string Key;      // art file ka naam: Resources/Characters/<Key>_<pose>.png
         public string Animal;
         public Color Color;
         public float BudgetMul;    // kitna paisa le ke aata hai
@@ -80,28 +81,28 @@ namespace SheruBhai
         public static readonly RivalDef[] Rivals =
         {
             new RivalDef {
-                Name = "Gainda Seth", Animal = "Gainda", Color = new Color(0.55f, 0.55f, 0.6f),
+                Name = "Gainda Seth", Key = "gainda", Animal = "Gainda", Color = new Color(0.55f, 0.55f, 0.6f),
                 BudgetMul = 1.15f, Aggression = 0.35f, Sniper = false, ScareResist = 0.1f,
                 Taunts = new[] { "Dheere dheere, par pakka.", "Seth ki jeb gehri hai.", "Itna hi dum hai?" },
                 Scared = new[] { "Arre baap re... rakh lo!", "Yeh toh zyada ho gaya." },
                 Angry = new[] { "Gainda ko gussa mat dilao!", "Ab dekh, seth kya karta hai." }
             },
             new RivalDef {
-                Name = "Lomdi Lala", Animal = "Lomdi", Color = new Color(0.9f, 0.5f, 0.2f),
+                Name = "Lomdi Lala", Key = "lomdi", Animal = "Lomdi", Color = new Color(0.9f, 0.5f, 0.2f),
                 BudgetMul = 0.95f, Aggression = 0.55f, Sniper = true, ScareResist = 0.0f,
                 Taunts = new[] { "Aakhri second mera hai.", "Hehe, dekhte hain.", "Chaalaki se jeet-te hain." },
                 Scared = new[] { "Chalo, aaj tumhari baari.", "Lala peeche hat gaya." },
                 Angry = new[] { "Mujhe darata hai?", "Lala ki chaal dekh ab!" }
             },
             new RivalDef {
-                Name = "Bhalu Don", Animal = "Bhalu", Color = new Color(0.4f, 0.27f, 0.18f),
+                Name = "Bhalu Don", Key = "bhalu", Animal = "Bhalu", Color = new Color(0.4f, 0.27f, 0.18f),
                 BudgetMul = 1.0f, Aggression = 0.85f, Sniper = false, ScareResist = 0.2f,
                 Taunts = new[] { "Don se panga?", "Boli badha, warna ghar ja.", "Hahaha!" },
                 Scared = new[] { "Theek hai... is baar tu.", "Don ka mood off ho gaya." },
                 Angry = new[] { "Bhalu ko chheda?!", "Ab toh pakka jeetunga!" }
             },
             new RivalDef {
-                Name = "Billa Boss", Animal = "Billa", Color = new Color(0.2f, 0.2f, 0.22f),
+                Name = "Billa Boss", Key = "billa", Animal = "Billa", Color = new Color(0.2f, 0.2f, 0.22f),
                 BudgetMul = 1.05f, Aggression = 0.6f, Sniper = false, ScareResist = 0.15f,
                 Taunts = new[] { "Billa kabhi nahi haarta.", "Meow... matlab boli badha.", "Sheru? Kaun Sheru?" },
                 Scared = new[] { "Billa bhaag gaya!", "Aaj nahi, kal." },
@@ -112,7 +113,7 @@ namespace SheruBhai
         public static readonly RivalDef[] Bosses =
         {
             new RivalDef {
-                Name = "Magarmach Maharaj", Animal = "Magarmach", Color = new Color(0.25f, 0.45f, 0.25f),
+                Name = "Magarmach Maharaj", Key = "magarmach", Animal = "Magarmach", Color = new Color(0.25f, 0.45f, 0.25f),
                 BudgetMul = 1.35f, Aggression = 0.7f, Sniper = true, ScareResist = 0.25f,
                 Taunts = new[] { "Paani mein magarmach se bair?", "Main sab nigal jaata hoon.", "Tera paisa bhi mera hoga." },
                 Scared = new[] { "Maharaj ne haar maan li!", "Aansu... asli wale." },
