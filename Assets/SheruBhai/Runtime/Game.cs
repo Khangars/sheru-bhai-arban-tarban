@@ -1,3 +1,4 @@
+using SheruBhai.Stage;
 using SheruBhai.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -14,6 +15,8 @@ namespace SheruBhai
         EmpireScreen _empire;
         AuctionScreen _auctionScreen;
         RectTransform _screens;
+        GameObject _bg2d;
+        bool _stage;
         float _saveTimer;
         readonly System.Random _rng = new();
 
@@ -79,6 +82,7 @@ namespace SheruBhai
 
             // Background: upar se neeche jamuni gradient + beech mein spotlight
             var bg = UIKit.Node("Background", root).Place(0, 0, 1, 1);
+            _bg2d = bg.gameObject;
             var raw = bg.gameObject.AddComponent<RawImage>();
             raw.texture = Gradient(Theme.BgTop, Theme.Bg);
             raw.raycastTarget = false;
@@ -96,6 +100,10 @@ namespace SheruBhai
             _auctionScreen = AuctionScreen.Build(_screens);
             _auctionScreen.gameObject.SetActive(false);
             _auctionScreen.OnFinished = EndAuction;
+
+            // 3D godown street behind the auction (falls back to the 2D look if models are missing)
+            _stage = Stage3D.TryCreate(cam);
+            _auctionScreen.UseStage(_stage);
 
             var popups = UIKit.Node("Popups", root).Place(0, 0, 1, 1);
             Popup.Layer = popups;
@@ -117,6 +125,17 @@ namespace SheruBhai
             var item = GameData.Items[idx];
             var rival = GameData.RivalFor(item, _rng);
             var a = new Auction(item, rival, _rng.Next());
+            if (_stage)
+            {
+                var st = Stage3D.I;
+                _bg2d.SetActive(false);
+                st.ResetRound();
+                st.SetRival(rival.Key);
+                a.OnBid += (who, _) => st.OnBid(who == Bidder.Player);
+                a.OnArban += scared => st.OnArban(scared);
+                a.OnRivalLine += _ => st.OnRivalLine();
+                a.OnSold += (won, _) => st.OnSold(won);
+            }
             _empire.gameObject.SetActive(false);
             _auctionScreen.gameObject.SetActive(true);
             Juice.Flash(new Color(0, 0, 0, 0.8f), 0.3f);
@@ -151,6 +170,7 @@ namespace SheruBhai
             Ads.MaybeInterstitial(() =>
             {
                 _auctionScreen.gameObject.SetActive(false);
+                if (_bg2d) _bg2d.SetActive(true);
                 _empire.gameObject.SetActive(true);
                 Juice.PopIn(_empire.transform, 0.3f);
                 if (won) _empire.PunchCash();

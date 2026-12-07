@@ -19,6 +19,19 @@ namespace SheruBhai.UI
         GameButton _small, _big, _arban;
         bool _ended;
 
+        /// <summary>With the 3D stage on, the 3D characters stand where the 2D portraits were; fade the portraits out.</summary>
+        public void UseStage(bool on)
+        {
+            foreach (var rt in new[] { _sheruRt, _rivalRt })
+            {
+                if (!rt) continue;
+                var g = rt.GetComponent<CanvasGroup>();
+                if (!g) g = rt.gameObject.AddComponent<CanvasGroup>();
+                g.alpha = on ? 0f : 1f;
+                g.blocksRaycasts = !on;
+            }
+        }
+
         public static AuctionScreen Build(Transform parent)
         {
             var rt = UIKit.Node("AuctionScreen", parent).Place(0, 0, 1, 1);
