@@ -53,7 +53,7 @@ namespace SheruBhai.Stage
             _fwd = shutterPos - lootPos; _fwd.y = 0;
             if (_fwd.sqrMagnitude < 1e-4f) _fwd = Vector3.back;
             _fwd.Normalize();
-            _right = Vector3.Cross(Vector3.up, _fwd);
+            _right = Vector3.Cross(_fwd, Vector3.up); // screen-right as seen by the camera (which looks along -_fwd)
             _origin = new Vector3(shutterPos.x, Sidewalk, shutterPos.z);
             if (_shutter)
             {
