@@ -262,7 +262,7 @@ namespace SheruBhai.Stage
 
         Actor SpawnActor(string key, float height, Vector3 pos, Vector3 faceDir)
         {
-            var prefab = Resources.Load<GameObject>("Models/" + key);
+            var prefab = Resources.Load<GameObject>("Models/" + key + "_anim") ?? Resources.Load<GameObject>("Models/" + key);
             if (!prefab) { Debug.LogWarning("[SheruBhai] model missing: " + key); return null; }
             var holder = new GameObject("Actor_" + key);
             holder.transform.SetParent(transform, false);
@@ -275,7 +275,15 @@ namespace SheruBhai.Stage
             model.transform.position += new Vector3(holder.transform.position.x - b.center.x, -b.min.y, holder.transform.position.z - b.center.z);
             holder.transform.position = pos;
             faceDir.y = 0;
-            holder.transform.rotation = Quaternion.FromToRotation(_fwd, faceDir.normalized);
+            // rigged FBX characters may come in with a different forward axis: read it from the feet
+            Vector3 modelFwd = _fwd;
+            var foot = FindDeep(model.transform, "DEF-foot.L"); var toe = FindDeep(model.transform, "DEF-toe.L");
+            if (foot && toe)
+            {
+                var f = toe.position - foot.position; f.y = 0;
+                if (f.sqrMagnitude > 1e-6f) modelFwd = f.normalized;
+            }
+            holder.transform.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(modelFwd, faceDir.normalized, Vector3.up), Vector3.up);
             var actor = holder.AddComponent<Actor>();
             actor.Init(model.transform, faceDir.normalized);
             return actor;

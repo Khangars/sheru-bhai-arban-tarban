@@ -19,6 +19,8 @@ namespace SheruBhai.Stage
         float _lean, _yaw, _squash, _shake;
         float _breathPhase;
         Coroutine _act;
+        Animation _anim;   // legacy clips from the auto-rigged FBX (null for static models)
+        Coroutine _back;
 
         public void Init(Transform model, Vector3 face)
         {
@@ -29,14 +31,49 @@ namespace SheruBhai.Stage
             _rot0 = model.localRotation;
             _scale0 = model.localScale;
             _breathPhase = Random.value * 10f;
+            _anim = model.GetComponentInChildren<Animation>();
+            if (_anim)
+            {
+                _anim.playAutomatically = false;
+                _anim.cullingType = AnimationCullingType.AlwaysAnimate;
+                Clip("Idle_Loop", 0f);
+            }
+        }
+
+        AnimationState Find(string key)
+        {
+            if (!_anim) return null;
+            foreach (AnimationState st in _anim)
+                if (st.name == key || st.name.EndsWith("|" + key) || st.name.EndsWith(key)) return st;
+            return null;
+        }
+
+        /// <summary>Play a named clip; one-shots fall back to idle when done.</summary>
+        bool Clip(string key, float fade = 0.15f, string then = "Idle_Loop")
+        {
+            var st = Find(key);
+            if (st == null) return false;
+            if (fade <= 0) _anim.Play(st.name); else _anim.CrossFade(st.name, fade);
+            if (_back != null) StopCoroutine(_back);
+            if (st.wrapMode != WrapMode.Loop && then != null)
+                _back = StartCoroutine(BackTo(then, st.length - fade));
+            return true;
+        }
+
+        IEnumerator BackTo(string key, float after)
+        {
+            yield return new WaitForSeconds(Mathf.Max(0.1f, after));
+            var st = Find(key);
+            if (st != null) _anim.CrossFade(st.name, 0.25f);
         }
 
         void LateUpdate()
         {
             if (!_model) return;
             float t = Time.time + _breathPhase;
-            float breath = Mathf.Sin(t * 2.1f) * 0.012f;
-            float sway = Mathf.Sin(t * 0.9f) * 1.2f;
+            bool animated = _anim;
+            float breath = animated ? 0 : Mathf.Sin(t * 2.1f) * 0.012f;
+            float sway = animated ? 0 : Mathf.Sin(t * 0.9f) * 1.2f;
 
             Vector3 shake = _shake > 0 ? Random.insideUnitSphere * _shake * 0.03f : Vector3.zero;
             shake.y = 0;
@@ -45,7 +82,7 @@ namespace SheruBhai.Stage
             Vector3 axisLocal = transform.InverseTransformDirection(_leanAxis);
             _model.localRotation = Quaternion.AngleAxis(_yaw + sway, Vector3.up) * Quaternion.AngleAxis(_lean, axisLocal) * _rot0;
 
-            float sq = _squash;
+            float sq = animated ? _squash * 0.3f : _squash;
             _model.localScale = new Vector3(_scale0.x * (1 - sq * 0.5f), _scale0.y * (1 + breath + sq), _scale0.z * (1 - sq * 0.5f));
 
             float k = Time.deltaTime * 5f;
@@ -67,6 +104,7 @@ namespace SheruBhai.Stage
 
         IEnumerator EnterRoutine(Vector3 fromSide)
         {
+            Clip("Walk_Formal_Loop", 0.05f);
             Vector3 end = transform.position, start = end + fromSide * 3.5f;
             for (float t = 0; t < 0.9f; t += Time.deltaTime)
             {
@@ -77,16 +115,17 @@ namespace SheruBhai.Stage
             }
             transform.position = end;
             _squash = -0.08f;
+            Clip("Idle_Loop", 0.3f);
         }
 
-        public void Lunge() { _offPos += _face * 0.25f; _lean += 9f; _squash += 0.05f; }
-        public void Flinch(float amt) { _offPos -= _face * 0.1f * amt; _lean -= 6f * amt; }
-        public void Talk() { _squash += 0.04f; _yaw += Random.Range(-6f, 6f); }
-        public void Roar() => Play(RoarRoutine());
-        public void Angry() { _shake = 1f; _lean += 7f; _squash += 0.06f; }
-        public void Cower() => Play(CowerRoutine());
-        public void Celebrate() => Play(CelebrateRoutine());
-        public void Slump() => Play(SlumpRoutine());
+        public void Lunge() { _offPos += _face * 0.25f; _lean += 9f; _squash += 0.05f; Clip("Spell_Simple_Shoot", 0.1f); }
+        public void Flinch(float amt) { _offPos -= _face * 0.1f * amt; _lean -= 6f * amt; if (amt > 0.5f) Clip("Hit_Chest", 0.1f); }
+        public void Talk() { _squash += 0.04f; _yaw += Random.Range(-6f, 6f); Clip("Idle_Talking_Loop", 0.2f); if (_anim) { if (_back != null) StopCoroutine(_back); _back = StartCoroutine(BackTo("Idle_Loop", 2.2f)); } }
+        public void Roar() { Clip("Punch_Cross", 0.08f); Play(RoarRoutine()); }
+        public void Angry() { _shake = 1f; _lean += 7f; _squash += 0.06f; Clip("Punch_Cross", 0.1f); }
+        public void Cower() { Clip("Hit_Head", 0.08f); Play(CowerRoutine()); }
+        public void Celebrate() { if (Clip("Dance_Loop", 0.15f)) return; Play(CelebrateRoutine()); }
+        public void Slump() { Clip("Death01", 0.2f, null); Play(SlumpRoutine()); }
 
         IEnumerator RoarRoutine()
         {
